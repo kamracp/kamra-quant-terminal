@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Kamra Quant AI Terminal V7</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        body{
+            background:#0f172a;
+            color:white;
+            font-family:Arial;
+            padding:20px;
+        }
+
+        .card{
+            background:#1e293b;
+            padding:20px;
+            margin:15px 0;
+            border-radius:10px;
+        }
+
+        .price{
+            font-size:32px;
+            color:lime;
+            font-weight:bold;
+        }
+
+        button{
+            padding:12px 20px;
+            margin:5px;
+            font-size:16px;
+            cursor:pointer;
+            border:none;
+            border-radius:5px;
+        }
+
+        .buyBtn{
+            background:green;
+            color:white;
+        }
+
+        .sellBtn{
+            background:red;
+            color:white;
+        }
+
+        input{
+            padding:10px;
+            font-size:16px;
+            width:120px;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            margin-top:20px;
+        }
+
+        th{
+            background:#111827;
+            padding:12px;
+            border:1px solid gray;
+        }
+
+        td{
+            padding:12px;
+            border:1px solid gray;
+            text-align:center;
+        }
+
+        #clock{
+            font-size:22px;
+            margin-bottom:20px;
+            color:#facc15;
+        }
+
+        .summary{
+            color:#38bdf8;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <h1>Kamra Quant AI Terminal V7</h1>
+
+    <div id="status">
+        Connecting...
+    </div>
+
+    <h2 id="clock"></h2>
+
+    <div class="card">
+
+        <h2>RELIANCE</h2>
+
+        <div id="reliancePrice" class="price">
+            Loading...
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2>TCS</h2>
+
+        <div id="tcsPrice" class="price">
+            Loading...
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2>AI SIGNAL</h2>
+
+        <div id="signal" class="price">
+            WAITING...
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Trading Panel</h2>
+
+        <input
+            type="number"
+            id="qty"
+            value="1"
+            min="1"
+        />
+
+        <br><br>
+
+        <button class="buyBtn" onclick="buyStock()">
+            BUY
+        </button>
+
+        <button class="sellBtn" onclick="sellStock()">
+            SELL
+        </button>
+
+        <h3 id="position">
+            No Position
+        </h3>
+
+        <h3 id="pl">
+            P/L : ₹ 0
+        </h3>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Portfolio Summary</h2>
+
+        <h3 id="portfolioValue" class="summary">
+            Total Value : ₹ 0
+        </h3>
+
+        <h3 id="totalProfit" class="summary">
+            Total Profit : ₹ 0
+        </h3>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Portfolio Analytics</h2>
+
+        <table>
+
+            <tr>
+
+                <th>Symbol</th>
+                <th>Buy Price</th>
+                <th>Sell Price</th>
+                <th>Current Price</th>
+                <th>Quantity</th>
+                <th>P/L</th>
+
+            </tr>
+
+            <tr>
+
+                <td>RELIANCE</td>
+
+                <td id="tableBuy">
+                    0
+                </td>
+
+                <td id="tableSell">
+                    0
+                </td>
+
+                <td id="tableCurrent">
+                    0
+                </td>
+
+                <td id="tableQty">
+                    0
+                </td>
+
+                <td id="tablePL">
+                    0
+                </td>
+
+            </tr>
+
+        </table>
+
+    </div>
+
+    <div class="card">
+
+        <h2>RELIANCE LIVE CHART</h2>
+
+        <canvas id="priceChart"
+            width="800"
+            height="300">
+        </canvas>
+
+    </div>
+
+    <script>
+
+        let buyPrice = 0;
+
+        let currentPrice = 0;
+
+        let sellPrice = 0;
+
+        let chartLabels = [];
+
+        let chartData = [];
+
+        const ctx =
+        document.getElementById("priceChart").getContext("2d");
+
+        const liveChart = new Chart(ctx, {
+
+            type: "line",
+
+            data: {
+
+                labels: chartLabels,
+
+                datasets: [{
+
+                    label: "RELIANCE Price",
+
+                    data: chartData,
+
+                    borderColor: "lime",
+
+                    borderWidth: 2,
+
+                    tension: 0.3
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true
+
+            }
+
+        });
+
+        function buyStock(){
+
+            buyPrice = currentPrice;
+
+            let qty =
+            Number(document.getElementById("qty").value);
+
+            document.getElementById("position").innerHTML =
+            "BOUGHT " + qty +
+            " Qty at ₹ " + buyPrice.toFixed(2);
+
+            document.getElementById("tableBuy").innerHTML =
+            buyPrice.toFixed(2);
+
+            document.getElementById("tableQty").innerHTML =
+            qty;
+
+            document.getElementById("portfolioValue").innerHTML =
+            "Total Value : ₹ " +
+            (currentPrice * qty).toFixed(2);
+
+        }
+
+        function sellStock(){
+
+            sellPrice = currentPrice;
+
+            let qty =
+            Number(document.getElementById("qty").value);
+
+            let profit =
+            (sellPrice - buyPrice) * qty;
+
+            document.getElementById("pl").innerHTML =
+            "P/L : ₹ " + profit.toFixed(2);
+
+            document.getElementById("tableSell").innerHTML =
+            sellPrice.toFixed(2);
+
+            document.getElementById("tablePL").innerHTML =
+            profit.toFixed(2);
+
+            document.getElementById("totalProfit").innerHTML =
+            "Total Profit : ₹ " +
+            profit.toFixed(2);
+
+        }
+
+        const socket =
+        new WebSocket("ws://127.0.0.1:8000/ws");
+
+        socket.onopen = function(){
+
+            document.getElementById("status").innerHTML =
+            "🟢 Connected";
+
+        };
+
+        socket.onmessage = function(event){
+
+            const data = JSON.parse(event.data);
+
+            currentPrice = data.RELIANCE;
+
+            document.getElementById("reliancePrice").innerHTML =
+            "₹ " + currentPrice.toFixed(2);
+
+            document.getElementById("tcsPrice").innerHTML =
+            "₹ " + data.TCS.toFixed(2);
+
+            document.getElementById("tableCurrent").innerHTML =
+            currentPrice.toFixed(2);
+
+            chartLabels.push(
+                new Date().toLocaleTimeString()
+            );
+
+            chartData.push(currentPrice);
+
+            if(chartLabels.length > 20){
+
+                chartLabels.shift();
+
+                chartData.shift();
+
+            }
+
+            liveChart.update();
+
+            if(currentPrice > 1360){
+
+                document.getElementById("signal").innerHTML =
+                "🟢 BUY SIGNAL";
+
+            }
+            else{
+
+                document.getElementById("signal").innerHTML =
+                "🔴 SELL SIGNAL";
+
+            }
+
+        };
+
+        setInterval(function(){
+
+            const now = new Date();
+
+            document.getElementById("clock").innerHTML =
+            now.toLocaleTimeString();
+
+        },1000);
+
+    </script>
+
+</body>
+
+</html>
